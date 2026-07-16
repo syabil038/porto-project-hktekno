@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\GuideStoreRequest;
 use App\Http\Requests\Admin\GuideUpdateRequest;
 use App\Models\Guide;
+use App\Support\GuideContentSanitizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -44,11 +45,12 @@ class GuideController extends Controller
         ]);
     }
 
-    public function store(GuideStoreRequest $request): RedirectResponse
+    public function store(GuideStoreRequest $request, GuideContentSanitizer $sanitizer): RedirectResponse
     {
         $data = $request->validated();
         $data['created_by'] = $request->user()->id;
         $data['slug'] = $this->uniqueSlug($data['title']);
+        $data['content'] = $sanitizer->clean($data['content']);
         $data['thumbnail'] = $this->storeThumbnail($request);
 
         $guide = Guide::create($data);
@@ -71,9 +73,10 @@ class GuideController extends Controller
         ]);
     }
 
-    public function update(GuideUpdateRequest $request, Guide $guide): RedirectResponse
+    public function update(GuideUpdateRequest $request, Guide $guide, GuideContentSanitizer $sanitizer): RedirectResponse
     {
         $data = $request->validated();
+        $data['content'] = $sanitizer->clean($data['content']);
 
         if ($guide->title !== $data['title']) {
             $data['slug'] = $this->uniqueSlug($data['title'], $guide->id);

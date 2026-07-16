@@ -17,7 +17,6 @@ class DatabaseStoreRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'server_id' => ['nullable', 'exists:servers,id'],
-            'website_id' => ['nullable', 'exists:websites,id'],
             'username' => ['nullable', 'string'],
             'password' => ['nullable', 'string'],
             'status' => ['required', Rule::in(['online', 'down', 'maintenance', 'discontinued'])],

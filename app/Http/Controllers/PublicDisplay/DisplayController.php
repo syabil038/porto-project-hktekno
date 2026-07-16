@@ -12,7 +12,10 @@ class DisplayController extends Controller
     public function __invoke(): View
     {
         return view('display.index', [
-            'statistics' => PortalDemoData::statistics(),
+            'statistics' => collect(PortalDemoData::statistics())
+                ->reject(fn (array $item) => $item['label'] === 'Report')
+                ->values()
+                ->all(),
             'websites' => PortalDemoData::websites(),
             'servers' => PortalDemoData::servers(),
             'guides' => Guide::query()

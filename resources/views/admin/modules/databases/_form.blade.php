@@ -1,6 +1,5 @@
 @php
     $selectedServer = old('server_id', $database?->server_id);
-    $selectedWebsite = old('website_id', $database?->website_id);
     $selectedStatus = old('status', $database?->status ?? 'online');
 @endphp
 
@@ -42,23 +41,13 @@
         </label>
 
         <label class="block">
-            <span class="text-sm font-medium text-slate-700">Website</span>
-            <select class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-100" name="website_id">
-                <option value="">Tanpa website</option>
-                @foreach ($websites as $website)
-                    <option value="{{ $website->id }}" @selected((string) $selectedWebsite === (string) $website->id)>{{ $website->name }}</option>
-                @endforeach
-            </select>
-        </label>
-
-        <label class="block">
             <span class="text-sm font-medium text-slate-700">Username</span>
             <input class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-100" type="text" name="username" value="{{ old('username', $database?->username) }}">
         </label>
 
         <label class="block">
             <span class="text-sm font-medium text-slate-700">Password</span>
-            <input class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-100" type="text" name="password" value="{{ old('password', $database?->password) }}">
+            <input class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-100" type="password" name="password" value="{{ old('password') }}" placeholder="{{ $database?->exists ? 'Kosongkan jika tidak diganti' : '' }}">
         </label>
 
         <label class="block sm:col-span-2">

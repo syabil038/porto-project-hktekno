@@ -32,12 +32,12 @@
 
         <label class="block">
             <span class="text-sm font-medium text-slate-700">Password</span>
-            <input class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-100" type="text" name="password" value="{{ old('password', $server?->password) }}">
+            <input class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-100" type="password" name="password" value="{{ old('password') }}" placeholder="{{ $server?->exists ? 'Kosongkan jika tidak diganti' : '' }}">
         </label>
 
         <label class="block">
             <span class="text-sm font-medium text-slate-700">Root Password</span>
-            <input class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-100" type="text" name="root_password" value="{{ old('root_password', $server?->root_password) }}">
+            <input class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-100" type="password" name="root_password" value="{{ old('root_password') }}" placeholder="{{ $server?->exists ? 'Kosongkan jika tidak diganti' : '' }}">
         </label>
 
         <label class="block">

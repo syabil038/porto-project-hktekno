@@ -7,7 +7,6 @@ use App\Http\Requests\Admin\DatabaseStoreRequest;
 use App\Http\Requests\Admin\DatabaseUpdateRequest;
 use App\Models\ProjectDatabase;
 use App\Models\Server;
-use App\Models\Website;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -17,7 +16,7 @@ class DatabaseController extends Controller
     public function index(Request $request): View
     {
         $query = ProjectDatabase::query()
-            ->with(['server', 'website', 'websites'])
+            ->with(['server', 'website'])
             ->latest();
 
         if ($search = $request->string('search')->trim()->toString()) {
@@ -55,6 +54,10 @@ class DatabaseController extends Controller
         $data = $request->validated();
         $data['created_by'] = $request->user()->id;
 
+        if (blank($data['password'] ?? null)) {
+            $data['password'] = null;
+        }
+
         $database = ProjectDatabase::create($data);
 
         return redirect()
@@ -64,7 +67,7 @@ class DatabaseController extends Controller
 
     public function show(ProjectDatabase $database): View
     {
-        $database->load(['server', 'website', 'websites', 'creator']);
+        $database->load(['server', 'website', 'creator']);
 
         return view('admin.modules.databases.show', [
             'database' => $database,
@@ -78,7 +81,13 @@ class DatabaseController extends Controller
 
     public function update(DatabaseUpdateRequest $request, ProjectDatabase $database): RedirectResponse
     {
-        $database->update($request->validated());
+        $data = $request->validated();
+
+        if (blank($data['password'] ?? null)) {
+            unset($data['password']);
+        }
+
+        $database->update($data);
 
         return redirect()
             ->route('admin.databases.show', $database)
@@ -99,7 +108,6 @@ class DatabaseController extends Controller
         return [
             'database' => $database,
             'servers' => Server::query()->orderBy('name')->get(['id', 'name']),
-            'websites' => Website::query()->orderBy('name')->get(['id', 'name']),
             'statuses' => $this->statuses(),
         ];
     }

@@ -26,8 +26,8 @@
                 <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Nama</dt><dd class="mt-1 text-sm font-medium text-slate-950">{{ $server->name }}</dd></div>
                 <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">IP</dt><dd class="mt-1 text-sm font-medium text-slate-950">{{ $server->ip_address ?? '-' }}</dd></div>
                 <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Username</dt><dd class="mt-1 text-sm font-medium text-slate-950">{{ $server->username ?? '-' }}</dd></div>
-                <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Password</dt><dd class="mt-1 text-sm font-medium text-slate-950">{{ $server->password ?? '-' }}</dd></div>
-                <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Root Password</dt><dd class="mt-1 text-sm font-medium text-slate-950">{{ $server->root_password ?? '-' }}</dd></div>
+                <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Password</dt><dd class="mt-1 text-sm font-medium text-slate-950">{{ $server->password ? 'Tersimpan terenkripsi' : '-' }}</dd></div>
+                <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Root Password</dt><dd class="mt-1 text-sm font-medium text-slate-950">{{ $server->root_password ? 'Tersimpan terenkripsi' : '-' }}</dd></div>
                 <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Expired</dt><dd class="mt-1 text-sm font-medium text-slate-950">{{ $server->expires_at?->format('d M Y') ?? '-' }}</dd></div>
                 <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Status</dt><dd class="mt-1">@include('admin.modules.servers._status-badge', ['status' => $server->status])</dd></div>
                 <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Dibuat Oleh</dt><dd class="mt-1 text-sm font-medium text-slate-950">{{ $server->creator?->name ?? '-' }}</dd></div>

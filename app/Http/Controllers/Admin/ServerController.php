@@ -56,6 +56,12 @@ class ServerController extends Controller
         $data = $request->validated();
         $data['created_by'] = $request->user()->id;
 
+        foreach (['password', 'root_password'] as $credential) {
+            if (blank($data[$credential] ?? null)) {
+                $data[$credential] = null;
+            }
+        }
+
         $server = Server::create($data);
 
         return redirect()
@@ -79,7 +85,15 @@ class ServerController extends Controller
 
     public function update(ServerUpdateRequest $request, Server $server): RedirectResponse
     {
-        $server->update($request->validated());
+        $data = $request->validated();
+
+        foreach (['password', 'root_password'] as $credential) {
+            if (blank($data[$credential] ?? null)) {
+                unset($data[$credential]);
+            }
+        }
+
+        $server->update($data);
 
         return redirect()
             ->route('admin.servers.show', $server)

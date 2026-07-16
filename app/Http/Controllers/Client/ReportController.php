@@ -63,6 +63,7 @@ class ReportController extends Controller
     public function reply(ReportReplyRequest $request, Report $report, PortalNotificationService $notifications): RedirectResponse
     {
         abort_unless($report->user_id === $request->user()->id, 403);
+        abort_if(in_array($report->status, ['rejected', 'resolved'], true), 422, 'Report sudah closed dan tidak bisa direply.');
 
         $report->replies()->create([
             'user_id' => $request->user()->id,

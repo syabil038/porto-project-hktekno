@@ -12,6 +12,9 @@
     @if (session('success'))
         <div class="mb-5 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">{{ session('success') }}</div>
     @endif
+    @if ($errors->any())
+        <div class="mb-5 rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">{{ $errors->first() }}</div>
+    @endif
 
     <section class="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div class="space-y-6">
@@ -42,11 +45,15 @@
                         <p class="text-sm text-slate-500">Belum ada reply.</p>
                     @endforelse
                 </div>
-                <form class="mt-4" method="POST" action="{{ route('client.reports.reply', $report) }}">
-                    @csrf
-                    <textarea class="min-h-28 w-full rounded-md border border-slate-300 px-3 py-2 text-sm" name="message" placeholder="Tulis reply..." required></textarea>
-                    <button class="mt-2 rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white" type="submit">Kirim Reply</button>
-                </form>
+                @if (in_array($report->status, ['rejected', 'resolved'], true))
+                    <div class="mt-4 rounded-md bg-slate-100 p-3 text-sm text-slate-600">Report sudah closed, reply dikunci.</div>
+                @else
+                    <form class="mt-4" method="POST" action="{{ route('client.reports.reply', $report) }}">
+                        @csrf
+                        <textarea class="min-h-28 w-full rounded-md border border-slate-300 px-3 py-2 text-sm" name="message" placeholder="Tulis reply..." required></textarea>
+                        <button class="mt-2 rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white" type="submit">Kirim Reply</button>
+                    </form>
+                @endif
             </section>
         </div>
 

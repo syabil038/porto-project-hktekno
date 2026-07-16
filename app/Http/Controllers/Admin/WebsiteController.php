@@ -114,10 +114,17 @@ class WebsiteController extends Controller
 
     private function formData(?Website $website = null): array
     {
+        $databaseQuery = ProjectDatabase::query()
+            ->whereDoesntHave('website');
+
+        if ($website?->database_connection_id) {
+            $databaseQuery->orWhereKey($website->database_connection_id);
+        }
+
         return [
             'website' => $website,
             'servers' => Server::query()->orderBy('name')->get(['id', 'name']),
-            'databases' => ProjectDatabase::query()->orderBy('name')->get(['id', 'name']),
+            'databases' => $databaseQuery->orderBy('name')->get(['id', 'name']),
             'statuses' => $this->statuses(),
         ];
     }

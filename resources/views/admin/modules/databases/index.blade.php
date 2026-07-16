@@ -56,7 +56,7 @@
                         <tr>
                             <td class="px-5 py-4 font-semibold text-slate-950">{{ $database->name }}</td>
                             <td class="px-5 py-4 text-slate-600">{{ $database->server?->name ?? '-' }}</td>
-                            <td class="px-5 py-4 text-slate-600">{{ $database->website?->name ?? ($database->websites->pluck('name')->join(', ') ?: '-') }}</td>
+                            <td class="px-5 py-4 text-slate-600">{{ $database->website?->name ?? '-' }}</td>
                             <td class="px-5 py-4 text-slate-600">{{ $database->username ?? '-' }}</td>
                             <td class="px-5 py-4">@include('admin.modules.databases._status-badge', ['status' => $database->status])</td>
                             <td class="px-5 py-4">

@@ -18,6 +18,8 @@ class Server extends Model
     {
         return [
             'expires_at' => 'date',
+            'password' => 'encrypted',
+            'root_password' => 'encrypted',
         ];
     }
 

@@ -12,27 +12,27 @@ Status:
 - `[x]` Setup Database - migration modul inti, role, permission, seed awal.
 - `[x]` Setup Authentication - login, logout, middleware guest/auth.
 - `[x]` Setup Role & Permission - memakai Laravel Spatie, role `super admin`, `admin`, `client`, seeder permission, middleware role/permission.
-- `[~]` Setup Layout Admin - layout awal dashboard admin sudah ada.
-- `[~]` Setup Layout User - layout awal dashboard user sudah ada.
-- `[~]` Setup Public Display - halaman awal display publik sudah ada.
-- `[ ]` Setup Sidebar
-- `[~]` Setup Navbar - navbar dasar sudah ada.
+- `[x]` Setup Layout Admin - modern infrastructure dashboard dengan sidebar enterprise.
+- `[x]` Setup Layout User - modern infrastructure dashboard dengan sidebar enterprise.
+- `[x]` Setup Public Display - display publik mengikuti design system modern.
+- `[x]` Setup Sidebar
+- `[x]` Setup Navbar - topbar modern dengan role/date context.
 - `[x]` Setup Routing - route auth, dashboard, display.
 
 ## UI Component
 
-- `[~]` Button - styling dasar sudah ada di layout/dashboard.
-- `[~]` Input - tersedia di login.
-- `[~]` Textarea - tersedia di Website, Server, Database Management.
-- `[~]` Select - tersedia di Website, Server, Database Management.
+- `[x]` Button - radius 12px, primary/accent palette, hover micro-interaction 2px.
+- `[x]` Input - radius 12px, border #E2E8F0, focus accent #2563EB.
+- `[x]` Textarea - radius 12px, border #E2E8F0, focus accent #2563EB.
+- `[x]` Select - radius 12px, border #E2E8F0, focus accent #2563EB.
 - `[~]` Search Box - tersedia di Website, Server, Database Management.
 - `[ ]` Modal
 - `[~]` Confirm Delete - tersedia di delete Website, Server, Database.
 - `[ ]` Loading
 - `[~]` Empty State - tersedia di list Website, Server, Database.
 - `[~]` Pagination - tersedia di list Website, Server, Database.
-- `[~]` Badge Status - tersedia di dashboard/display.
-- `[~]` Card - tersedia di dashboard/display.
+- `[x]` Badge Status - palette online/warning/down/maintenance/expired sesuai konsep.
+- `[x]` Card - background putih, border #E2E8F0, radius 12px, shadow ringan.
 - `[ ]` Toast Notification
 - `[~]` Alert - alert error login sudah ada.
 
@@ -168,9 +168,9 @@ Status:
 
 ## Public Display
 
-- `[~]` Summary Card
+- `[x]` Summary Card - Report sudah dihilangkan dari public display.
 - `[~]` Website Status
-- `[~]` Server Status
+- `[x]` Server Status - IP server tidak tampil di public display.
 - `[~]` Last Update
 - `[ ]` Auto Refresh
 
@@ -181,3 +181,24 @@ Status:
 - `[ ]` Forgot Password
 - `[x]` Middleware
 - `[x]` Role Redirect
+
+## Revisi Keamanan & Aturan Bisnis
+
+- `[x]` Enkripsi password server.
+- `[x]` Enkripsi password database.
+- `[x]` Kunci transisi status report.
+- `[x]` Kunci reply untuk report closed.
+- `[x]` Sanitasi content Guide.
+- `[x]` Satu relasi Website-Database melalui `websites.database_connection_id`.
+
+## Design System
+
+- `[x]` Konsep Modern Infrastructure Dashboard.
+- `[x]` Color palette primary, secondary, background, card, border, text, accent, dan status.
+- `[x]` Font Plus Jakarta Sans untuk heading/elemen penting.
+- `[x]` Font Inter untuk body/data.
+- `[x]` Radius 12px untuk card, button, input, table, badge.
+- `[x]` Shadow ringan `0 1px 3px rgba(...)`.
+- `[x]` Sidebar dan navbar enterprise.
+- `[x]` Lucide icon untuk navigasi utama.
+- `[x]` Micro interaction hover 2px dan badge scale.

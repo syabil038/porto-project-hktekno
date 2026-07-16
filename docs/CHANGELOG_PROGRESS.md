@@ -327,3 +327,107 @@
 - Notifikasi reply report berhasil dibuat untuk client, lalu hilang setelah report dibuka.
 - `php artisan route:list --except-vendor` sukses, total 63 route.
 - `npm.cmd run build` sukses.
+
+## 2026-07-16 - Revisi Keamanan, Public Display, Report, Guide, Relasi Database
+
+### Checklist Yang Diupdate
+
+- Enkripsi password server selesai.
+- Enkripsi password database selesai.
+- Public Display tidak menampilkan Report dan IP server.
+- Transisi status Report dikunci.
+- Reply untuk report closed dikunci.
+- Content Guide disanitasi.
+- Relasi Website-Database ditetapkan satu sumber melalui `websites.database_connection_id`.
+
+### File Yang Diubah / Ditambahkan
+
+- `app/Models/Server.php` - cast `password` dan `root_password` menjadi encrypted.
+- `app/Models/ProjectDatabase.php` - cast `password` menjadi encrypted dan relasi menjadi `hasOne website`.
+- `database/migrations/2026_07_16_021500_encrypt_credentials_and_normalize_database_relation.php` - enkripsi credential lama, migrasi relasi lama, cleanup duplikat, unique index `database_connection_id`.
+- `database/migrations/2026_07_16_022000_sanitize_existing_guide_content.php` - sanitasi content guide yang sudah ada.
+- `app/Http/Controllers/Admin/ServerController.php` - update password hanya jika field diisi.
+- `app/Http/Controllers/Admin/DatabaseController.php` - update password hanya jika field diisi dan relasi memakai `website`.
+- `app/Http/Controllers/Admin/WebsiteController.php` - dropdown database hanya menampilkan database yang belum dipakai atau database milik website yang sedang diedit.
+- `app/Http/Requests/Admin/WebsiteStoreRequest.php` dan `WebsiteUpdateRequest.php` - validasi satu database hanya untuk satu website aktif.
+- `resources/views/admin/modules/servers/_form.blade.php` dan `show.blade.php` - password tidak diprefill dan detail hanya menampilkan status tersimpan terenkripsi.
+- `resources/views/admin/modules/databases/_form.blade.php`, `index.blade.php`, dan `show.blade.php` - field relasi website dihapus dari form database, password tidak diprefill, relasi tampil satu website.
+- `app/Http/Controllers/PublicDisplay/DisplayController.php` - statistik Report difilter dari public display.
+- `resources/views/display/index.blade.php` - IP server tidak ditampilkan di public display.
+- `resources/views/layouts/app.blade.php` - subtitle global dibuat netral agar public display tidak menyebut Report.
+- `app/Http/Controllers/Admin/ReportController.php` - aturan transisi status dan lock reply untuk report closed.
+- `app/Http/Controllers/Client/ReportController.php` - lock reply untuk report closed.
+- `resources/views/admin/reports/show.blade.php` dan `resources/views/client/reports/show.blade.php` - tombol/form disembunyikan sesuai status report.
+- `app/Support/GuideContentSanitizer.php` - sanitizer HTML guide.
+- `app/Http/Controllers/Admin/GuideController.php` - sanitasi content saat create/update guide.
+- `docs/PROJECT_TODO.md` - checklist revisi keamanan dan aturan bisnis ditambahkan.
+- `docs/CHANGELOG_PROGRESS.md` - catatan progress ini.
+
+### Aturan
+
+- Credential server/database disimpan terenkripsi dan tidak diprefill di form edit.
+- Password lama tetap dipertahankan jika field password edit dikosongkan.
+- Public Display hanya menampilkan summary Website, Server, Database, dan Guide; Report dan IP server tidak tampil.
+- Transisi Report:
+  - `pending` -> `in_progress` atau `rejected`.
+  - `in_progress` -> `resolved` atau `rejected`.
+  - `rejected` dan `resolved` adalah closed/terminal.
+- Report closed tidak bisa direply client maupun admin.
+- Guide hanya menyimpan tag HTML aman yang dibutuhkan editor sederhana; script/style/attribute event dibuang.
+- Relasi Website-Database satu-ke-satu lewat `websites.database_connection_id`.
+
+### Verifikasi
+
+- `php -l` untuk model, controller, service sanitizer, dan migration sukses.
+- `php artisan migrate` sukses.
+- Raw database menunjukkan password server/database tersimpan sebagai payload terenkripsi.
+- Encrypted cast Laravel bisa membaca credential (`server-ok|database-ok`).
+- Unique index `websites_database_connection_id_unique` sudah dibuat.
+- `/display` tidak mengandung kata `Report` dan tidak menampilkan IP server `46.168.121.100`.
+- Sanitizer mengubah `<p onclick=alert(1)>Halo</p><script>alert(1)</script><strong>Ok</strong>` menjadi `<p>Halo</p><strong>Ok</strong>`.
+- `php artisan route:list --except-vendor` sukses, total 63 route.
+- `npm.cmd run build` sukses.
+- `php artisan test` masih gagal karena PHP test environment belum mengaktifkan driver `pdo_sqlite` untuk SQLite in-memory.
+
+## 2026-07-16 - Modern Infrastructure Dashboard Design
+
+### Checklist Yang Diupdate
+
+- Setup Layout Admin selesai.
+- Setup Layout User selesai.
+- Setup Public Display selesai.
+- Setup Sidebar selesai.
+- Setup Navbar selesai.
+- Button, Input, Textarea, Select, Badge Status, dan Card naik ke design system modern.
+- Design System baru ditambahkan ke checklist.
+
+### File Yang Diubah / Ditambahkan
+
+- `resources/css/app.css` - token warna, font Inter/Plus Jakarta Sans, radius 12px, shadow, focus state, status color, sidebar/nav styles, dan micro-interaction.
+- `resources/views/components/lucide.blade.php` - komponen icon Lucide inline untuk navigasi.
+- `resources/views/layouts/app.blade.php` - layout authenticated dengan sidebar enterprise, topbar modern, mobile nav, role context, dan guest header.
+- `resources/views/admin/modules/websites/_status-badge.blade.php` - status badge memakai palette baru.
+- `resources/views/admin/modules/servers/_status-badge.blade.php` - status badge memakai palette baru.
+- `resources/views/admin/modules/databases/_status-badge.blade.php` - status badge memakai palette baru.
+- `resources/views/admin/modules/guides/_status-badge.blade.php` - status badge memakai palette baru.
+- `resources/views/admin/reports/_status-badge.blade.php` - status badge memakai palette baru.
+- `docs/PROJECT_TODO.md` - checklist layout/UI/design system diperbarui.
+- `docs/CHANGELOG_PROGRESS.md` - catatan progress ini.
+
+### Aturan Desain
+
+- Konsep: clean, spacious, calm, trust, monitoring, enterprise.
+- Primary `#0F172A`, secondary `#334155`, background `#F8FAFC`, card `#FFFFFF`, border `#E2E8F0`, accent `#2563EB`.
+- Status: online `#22C55E`, warning `#F59E0B`, down `#EF4444`, maintenance `#8B5CF6`, expired `#F97316`.
+- Heading memakai Plus Jakarta Sans, body/data memakai Inter.
+- Radius standar 12px untuk card, button, input, table, modal-style surface, dan badge.
+- Shadow ringan `0 1px 3px rgba(...)`.
+- Hover button bergerak 2px; badge scale 1.02.
+
+### Verifikasi
+
+- `npm.cmd run build` sukses.
+- `/display` render 200.
+- Login admin lalu `/admin/dashboard` render 200.
+- Dashboard authenticated memuat `app-sidebar` dan SVG icon.
+- `php artisan route:list --except-vendor` sukses, total 63 route.

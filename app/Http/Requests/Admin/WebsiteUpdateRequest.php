@@ -20,7 +20,7 @@ class WebsiteUpdateRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'address' => ['required', 'string', 'max:255', Rule::unique('websites', 'address')->ignore($websiteId)],
             'server_id' => ['nullable', 'exists:servers,id'],
-            'database_connection_id' => ['nullable', 'exists:database_connections,id'],
+            'database_connection_id' => ['nullable', 'exists:database_connections,id', Rule::unique('websites', 'database_connection_id')->ignore($websiteId)->whereNull('deleted_at')],
             'status' => ['required', Rule::in(['online', 'down', 'maintenance', 'discontinued'])],
             'expires_at' => ['nullable', 'date'],
             'description' => ['nullable', 'string'],
