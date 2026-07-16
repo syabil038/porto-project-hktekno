@@ -57,14 +57,24 @@
 
         <aside class="space-y-6">
             <div class="rounded-lg border border-amber-200 bg-amber-50 p-5">
-                <h2 class="text-lg font-semibold text-amber-950">Notifikasi expired</h2>
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="text-lg font-semibold text-amber-950">Notifikasi</h2>
+                    <span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">{{ $notifications->count() }} baru</span>
+                </div>
                 <div class="mt-4 space-y-3">
-                    @foreach ($servers as $server)
-                        <div class="rounded-md bg-white p-3 shadow-sm">
-                            <p class="font-medium text-slate-950">{{ $server['name'] }}</p>
-                            <p class="text-sm text-slate-600">Expired: {{ $server['expiry'] }} - {{ $server['status'] }}</p>
+                    @forelse ($notifications as $notification)
+                        <form method="POST" action="{{ route('notifications.read', $notification) }}">
+                            @csrf
+                            <button class="w-full rounded-md bg-white p-3 text-left shadow-sm transition hover:bg-amber-100" type="submit">
+                                <span class="block font-medium text-slate-950">{{ $notification->title }}</span>
+                                <span class="mt-1 block text-sm text-slate-600">{{ $notification->message }}</span>
+                            </button>
+                        </form>
+                    @empty
+                        <div class="rounded-md bg-white p-3 text-sm text-slate-500 shadow-sm">
+                            Belum ada notifikasi baru.
                         </div>
-                    @endforeach
+                    @endforelse
                 </div>
             </div>
 

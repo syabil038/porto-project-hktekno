@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Client\ReportReplyRequest;
 use App\Http\Requests\Client\ReportStoreRequest;
 use App\Models\Report;
+use App\Support\PortalNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -46,9 +47,11 @@ class ReportController extends Controller
         return redirect()->route('client.reports.show', $report)->with('success', 'Report berhasil dikirim.');
     }
 
-    public function show(Request $request, Report $report): View
+    public function show(Request $request, Report $report, PortalNotificationService $notifications): View
     {
         abort_unless($report->user_id === $request->user()->id || $request->user()->hasAnyRole(['super admin', 'admin']), 403);
+
+        $notifications->markReportNotificationsAsRead($request->user(), $report);
 
         $report->load(['user', 'assignee', 'replies.user']);
 
@@ -57,7 +60,7 @@ class ReportController extends Controller
         ]);
     }
 
-    public function reply(ReportReplyRequest $request, Report $report): RedirectResponse
+    public function reply(ReportReplyRequest $request, Report $report, PortalNotificationService $notifications): RedirectResponse
     {
         abort_unless($report->user_id === $request->user()->id, 403);
 
@@ -65,6 +68,8 @@ class ReportController extends Controller
             'user_id' => $request->user()->id,
             'message' => $request->validated('message'),
         ]);
+
+        $notifications->notifyReportReply($report->load('user'), $request->user());
 
         return back()->with('success', 'Reply berhasil dikirim.');
     }

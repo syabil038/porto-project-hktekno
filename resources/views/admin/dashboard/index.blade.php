@@ -49,33 +49,57 @@
                     <span class="text-slate-400">+</span>
                 </a>
                 @role('super admin')
-                    <button class="flex items-center justify-between rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-left font-medium hover:border-violet-300 hover:bg-violet-50" type="button">
+                    <a class="flex items-center justify-between rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-left font-medium hover:border-violet-300 hover:bg-violet-50" href="{{ route('admin.users.index') }}">
                         <span>Users</span>
                         <span class="text-xs font-normal text-slate-400">Super Admin</span>
-                    </button>
-                    <button class="flex items-center justify-between rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-left font-medium hover:border-violet-300 hover:bg-violet-50" type="button">
+                    </a>
+                    <a class="flex items-center justify-between rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-left font-medium hover:border-violet-300 hover:bg-violet-50" href="{{ route('admin.roles.index') }}">
                         <span>Roles & Permissions</span>
                         <span class="text-xs font-normal text-slate-400">Super Admin</span>
-                    </button>
+                    </a>
                 @endrole
             </div>
         </div>
 
-        <div class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 class="text-lg font-semibold">Report management</h2>
-            <div class="mt-4 space-y-3">
-                @foreach ($reports as $report)
-                    <div class="flex items-start justify-between gap-4 rounded-md border border-slate-100 p-3">
-                        <div>
-                            <p class="font-medium text-slate-950">{{ $report['title'] }}</p>
-                            <p class="text-sm text-slate-500">{{ $report['type'] }} - urgency {{ $report['urgency'] }}</p>
+        <div class="space-y-6">
+            <div class="rounded-lg border border-amber-200 bg-amber-50 p-5 shadow-sm">
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="text-lg font-semibold text-amber-950">Notifikasi</h2>
+                    <span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">{{ $notifications->count() }} baru</span>
+                </div>
+                <div class="mt-4 space-y-3">
+                    @forelse ($notifications as $notification)
+                        <form method="POST" action="{{ route('notifications.read', $notification) }}">
+                            @csrf
+                            <button class="w-full rounded-md bg-white p-3 text-left shadow-sm transition hover:bg-amber-100" type="submit">
+                                <span class="block font-medium text-slate-950">{{ $notification->title }}</span>
+                                <span class="mt-1 block text-sm text-slate-600">{{ $notification->message }}</span>
+                            </button>
+                        </form>
+                    @empty
+                        <div class="rounded-md bg-white p-3 text-sm text-slate-500 shadow-sm">
+                            Belum ada notifikasi baru.
                         </div>
-                        <div class="flex gap-2">
-                            <button class="rounded-md border border-emerald-200 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-50" type="button">Acc</button>
-                            <button class="rounded-md border border-rose-200 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50" type="button">Deny</button>
+                    @endforelse
+                </div>
+            </div>
+
+            <div class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                <h2 class="text-lg font-semibold">Report management</h2>
+                <div class="mt-4 space-y-3">
+                    @foreach ($reports as $report)
+                        <div class="flex items-start justify-between gap-4 rounded-md border border-slate-100 p-3">
+                            <div>
+                                <p class="font-medium text-slate-950">{{ $report['title'] }}</p>
+                                <p class="text-sm text-slate-500">{{ $report['type'] }} - urgency {{ $report['urgency'] }}</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button class="rounded-md border border-emerald-200 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-50" type="button">Acc</button>
+                                <button class="rounded-md border border-rose-200 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50" type="button">Deny</button>
+                            </div>
                         </div>
-                    </div>
-                @endforeach
+                    @endforeach
+                </div>
             </div>
         </div>
     </section>

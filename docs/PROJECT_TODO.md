@@ -52,8 +52,8 @@ Status:
 - `[~]` Total Server
 - `[~]` Total Database
 - `[~]` Total Report
-- `[~]` Website Expired - tampilan awal ada, logic 30 hari belum.
-- `[~]` Server Expired - tampilan awal ada, logic 30 hari belum.
+- `[x]` Website Expired - notifikasi hanya untuk expired/sisa maksimal 30 hari dan belum dibaca.
+- `[x]` Server Expired - notifikasi hanya untuk expired/sisa maksimal 30 hari dan belum dibaca.
 - `[~]` Recent Report
 - `[ ]` Activity
 - `[ ]` Popup Expired
@@ -64,7 +64,7 @@ Status:
 - `[~]` Website Status
 - `[~]` Server Status
 - `[ ]` Database Status
-- `[~]` Notification - tampilan awal ada, sistem notifikasi belum lengkap.
+- `[x]` Notification - menampilkan unread expired warning dan update/reply report di dashboard.
 - `[~]` My Report
 
 ## Website Management
@@ -129,42 +129,42 @@ Status:
 
 ## User Management
 
-- `[ ]` List User
-- `[ ]` Detail User
-- `[ ]` Create User
-- `[ ]` Edit User
-- `[ ]` Delete User
-- `[ ]` Active / Inactive
-- `[ ]` Reset Password
+- `[x]` List User
+- `[x]` Detail User
+- `[x]` Create User
+- `[x]` Edit User
+- `[x]` Delete User
+- `[x]` Active / Inactive
+- `[x]` Reset Password
 
 ## Role Management
 
-- `[ ]` List Role
-- `[ ]` Create Role
-- `[ ]` Edit Role
-- `[ ]` Delete Role
-- `[~]` Permission Management - backend Spatie, role, permission, seeder, middleware sudah ada; UI belum.
+- `[x]` List Role
+- `[x]` Create Role
+- `[x]` Edit Role
+- `[x]` Delete Role
+- `[x]` Permission Management
 
 ## Notification
 
-- `[ ]` Notification List
-- `[ ]` Mark as Read
-- `[ ]` Expired Notification
-- `[ ]` Warning Notification
+- `[x]` Notification List
+- `[x]` Mark as Read
+- `[x]` Expired Notification
+- `[x]` Warning Notification
 
 ## Expired Monitoring
 
 ### Website
 
-- `[ ]` Detect 30 Days Before Expired
-- `[ ]` Warning Popup
-- `[ ]` Detail Warning
+- `[x]` Detect 30 Days Before Expired
+- `[~]` Warning Popup - tampil sebagai panel notifikasi dashboard, belum modal popup permanen.
+- `[x]` Detail Warning
 
 ### Server
 
-- `[ ]` Detect 30 Days Before Expired
-- `[ ]` Warning Popup
-- `[ ]` Detail Warning
+- `[x]` Detect 30 Days Before Expired
+- `[~]` Warning Popup - tampil sebagai panel notifikasi dashboard, belum modal popup permanen.
+- `[x]` Detail Warning
 
 ## Public Display
 

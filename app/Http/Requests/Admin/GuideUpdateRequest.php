@@ -19,6 +19,7 @@ class GuideUpdateRequest extends FormRequest
             'content' => ['required', 'string'],
             'status' => ['required', Rule::in(['draft', 'published'])],
             'thumbnail' => ['nullable', 'image', 'max:2048'],
+            'remove_thumbnail' => ['nullable', 'boolean'],
         ];
     }
 }

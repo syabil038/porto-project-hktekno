@@ -4,10 +4,13 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DatabaseController;
 use App\Http\Controllers\Admin\GuideController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
+use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\ServerController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WebsiteController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Client\DashboardController as ClientDashboardController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Client\ReportController as ClientReportController;
 use App\Http\Controllers\PublicDisplay\DisplayController;
 use Illuminate\Support\Facades\Route;
@@ -31,11 +34,15 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
 
+Route::post('/notifications/{notification}/read', [NotificationController::class, 'read'])
+    ->middleware(['auth', 'permission:notification.update'])
+    ->name('notifications.read');
+
 Route::get('/client/dashboard', ClientDashboardController::class)
-    ->middleware(['auth', 'role:super admin,admin,client'])
+    ->middleware(['auth', 'role:client'])
     ->name('client.dashboard');
 
-Route::middleware(['auth', 'role:super admin,admin,client'])
+Route::middleware(['auth', 'role:client'])
     ->prefix('client')
     ->name('client.')
     ->group(function () {
@@ -173,6 +180,55 @@ Route::middleware(['auth', 'role:super admin,admin'])
         Route::post('/reports/{report}/reply', [AdminReportController::class, 'reply'])
             ->middleware('permission:report.reply')
             ->name('reports.reply');
+
+        Route::middleware('role:super admin')->group(function () {
+            Route::get('/users', [UserController::class, 'index'])
+                ->middleware('permission:user.view')
+                ->name('users.index');
+            Route::get('/users/create', [UserController::class, 'create'])
+                ->middleware('permission:user.create')
+                ->name('users.create');
+            Route::post('/users', [UserController::class, 'store'])
+                ->middleware('permission:user.create')
+                ->name('users.store');
+            Route::get('/users/{user}', [UserController::class, 'show'])
+                ->middleware('permission:user.view')
+                ->name('users.show');
+            Route::get('/users/{user}/edit', [UserController::class, 'edit'])
+                ->middleware('permission:user.update')
+                ->name('users.edit');
+            Route::put('/users/{user}', [UserController::class, 'update'])
+                ->middleware('permission:user.update')
+                ->name('users.update');
+            Route::put('/users/{user}/reset-password', [UserController::class, 'resetPassword'])
+                ->middleware('permission:user.reset-password')
+                ->name('users.reset-password');
+            Route::delete('/users/{user}', [UserController::class, 'destroy'])
+                ->middleware('permission:user.delete')
+                ->name('users.destroy');
+
+            Route::get('/roles', [RoleController::class, 'index'])
+                ->middleware('permission:role.view')
+                ->name('roles.index');
+            Route::get('/roles/create', [RoleController::class, 'create'])
+                ->middleware('permission:role.create')
+                ->name('roles.create');
+            Route::post('/roles', [RoleController::class, 'store'])
+                ->middleware('permission:role.create')
+                ->name('roles.store');
+            Route::get('/roles/{role}', [RoleController::class, 'show'])
+                ->middleware('permission:role.view')
+                ->name('roles.show');
+            Route::get('/roles/{role}/edit', [RoleController::class, 'edit'])
+                ->middleware('permission:role.update')
+                ->name('roles.edit');
+            Route::put('/roles/{role}', [RoleController::class, 'update'])
+                ->middleware('permission:role.update')
+                ->name('roles.update');
+            Route::delete('/roles/{role}', [RoleController::class, 'destroy'])
+                ->middleware('permission:role.delete')
+                ->name('roles.destroy');
+        });
     });
 
 Route::get('/display', DisplayController::class)->name('display.index');

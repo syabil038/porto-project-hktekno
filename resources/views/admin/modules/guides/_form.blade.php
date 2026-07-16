@@ -57,6 +57,13 @@
             <input class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-slate-900 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white" type="file" name="thumbnail" accept="image/*">
         </label>
 
+        @if ($guide?->thumbnail)
+            <label class="mt-3 flex items-center gap-2 text-sm text-slate-700">
+                <input class="rounded border-slate-300" type="checkbox" name="remove_thumbnail" value="1">
+                Hapus thumbnail saat disimpan
+            </label>
+        @endif
+
         <div class="mt-6 flex gap-2">
             <button class="inline-flex flex-1 items-center justify-center rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-slate-800" type="submit">Simpan</button>
             <a class="inline-flex items-center justify-center rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100" href="{{ route('admin.guides.index') }}">Batal</a>

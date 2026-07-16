@@ -53,4 +53,36 @@
             </div>
         </div>
     </section>
+
+    <section class="mt-8 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+            <div>
+                <h2 class="text-lg font-semibold">Guide / Docs</h2>
+                <p class="mt-1 text-sm text-slate-500">Dokumentasi yang sudah published dan boleh dilihat publik.</p>
+            </div>
+            <span class="text-sm text-slate-500">{{ $guides->count() }} published</span>
+        </div>
+
+        <div class="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            @forelse ($guides as $guide)
+                <article class="rounded-lg border border-slate-200 bg-slate-50">
+                    <div class="overflow-hidden rounded-t-lg bg-slate-100">
+                        @if ($guide->thumbnail)
+                            <img class="aspect-video w-full object-cover" src="{{ asset($guide->thumbnail) }}" alt="Thumbnail {{ $guide->title }}">
+                        @else
+                            <div class="grid aspect-video place-items-center text-sm text-slate-500">No thumbnail</div>
+                        @endif
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-semibold text-slate-950">{{ $guide->title }}</h3>
+                        <p class="mt-2 line-clamp-3 text-sm text-slate-600">{{ str(strip_tags($guide->content))->limit(150) }}</p>
+                    </div>
+                </article>
+            @empty
+                <div class="rounded-md bg-slate-50 p-6 text-center text-sm text-slate-500 md:col-span-2 xl:col-span-3">
+                    Belum ada guide published.
+                </div>
+            @endforelse
+        </div>
+    </section>
 @endsection

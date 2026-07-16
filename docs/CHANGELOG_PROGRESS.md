@@ -219,3 +219,111 @@
 - Uji user create report lewat HTTP sukses; detail report client/admin -> 200.
 - Uji admin approve, reply, resolve report lewat HTTP sukses; status menjadi `resolved`.
 - Uji admin reject report lewat HTTP sukses; status menjadi `rejected`.
+
+## 2026-07-16 - Akses Admin/Super Admin Dan Super Admin Management
+
+### Checklist Yang Diupdate
+
+- User Management: List, Detail, Create, Edit, Delete, Active/Inactive, Reset Password selesai.
+- Role Management: List, Create, Edit, Delete, Permission Management selesai.
+
+### File Yang Diubah / Ditambahkan
+
+- `routes/web.php` - route client dashboard dan my reports dibatasi hanya role `client`.
+- `routes/web.php` - route Users dan Roles & Permissions ditambahkan khusus `super admin`.
+- `resources/views/layouts/app.blade.php` - link Client/My Reports hanya tampil untuk client; Users/Roles menjadi link untuk super admin.
+- `resources/views/admin/dashboard/index.blade.php` - modul Users dan Roles & Permissions menjadi link.
+- `app/Http/Controllers/Admin/UserController.php` - CRUD user, active/inactive, reset password.
+- `app/Http/Controllers/Admin/RoleController.php` - CRUD role dan permission management.
+- `app/Http/Requests/Admin/UserStoreRequest.php` - validasi create user.
+- `app/Http/Requests/Admin/UserUpdateRequest.php` - validasi update user.
+- `app/Http/Requests/Admin/UserResetPasswordRequest.php` - validasi reset password.
+- `app/Http/Requests/Admin/RoleStoreRequest.php` - validasi create role.
+- `app/Http/Requests/Admin/RoleUpdateRequest.php` - validasi update role.
+- `resources/views/admin/users/*` - list, detail, create, edit, form user.
+- `resources/views/admin/roles/*` - list, detail, create, edit, form role/permission.
+- `docs/PROJECT_TODO.md` - checklist User Management dan Role Management selesai.
+- `docs/CHANGELOG_PROGRESS.md` - catatan progress ini.
+
+### Verifikasi
+
+- `php -l` untuk `UserController.php` dan `RoleController.php` sukses.
+- `php artisan route:list --except-vendor` sukses, total 62 route.
+- `php artisan test` sukses, 4 passed.
+- `npm.cmd run build` sukses.
+- Akses role:
+  - Admin ke `/client/dashboard` -> 403.
+  - Super admin ke `/client/dashboard` -> 403.
+  - Client ke `/client/dashboard` -> 200.
+  - Super admin ke `/admin/users` -> 200.
+  - Super admin ke `/admin/roles` -> 200.
+  - Admin ke `/admin/users` -> 403.
+  - Admin ke `/admin/roles` -> 403.
+
+## 2026-07-16 - Guide Published Di Display Dan Hapus Thumbnail
+
+### Perubahan
+
+- `app/Http/Controllers/PublicDisplay/DisplayController.php` - mengambil guide dengan status `published` untuk public display.
+- `resources/views/display/index.blade.php` - menampilkan section Guide / Docs yang hanya berisi guide published.
+- `app/Http/Requests/Admin/GuideUpdateRequest.php` - menambahkan validasi `remove_thumbnail`.
+- `app/Http/Controllers/Admin/GuideController.php` - edit guide bisa hapus thumbnail lama atau mengganti dengan thumbnail baru.
+- `resources/views/admin/modules/guides/_form.blade.php` - checkbox hapus thumbnail muncul saat edit guide yang sudah punya thumbnail.
+
+### Aturan
+
+- Guide `draft` hanya terlihat di Guide Management admin/super admin.
+- Guide `published` terlihat di Guide Management dan Public Display.
+
+### Verifikasi
+
+- `php -l` untuk `DisplayController.php`, `GuideController.php`, dan `GuideUpdateRequest.php` sukses.
+- `npm.cmd run build` sukses.
+- Query Laravel menunjukkan guide aktif: 1 draft dan 1 published.
+- `/display` menampilkan section Guide / Docs dengan 1 guide published.
+- Guide published yang sudah soft-delete tidak tampil di `/display`.
+- `php artisan test` belum bisa selesai karena PHP test environment belum mengaktifkan driver `pdo_sqlite` untuk database SQLite in-memory.
+
+## 2026-07-16 - Notifikasi Expired 30 Hari Dan Reply Report
+
+### Checklist Yang Diupdate
+
+- Notification List selesai.
+- Mark as Read selesai.
+- Expired Notification selesai.
+- Warning Notification selesai.
+- Website dan Server Detect 30 Days Before Expired selesai.
+- Warning Popup ditandai parsial karena saat ini tampil sebagai panel notifikasi dashboard, belum modal popup permanen.
+
+### File Yang Diubah / Ditambahkan
+
+- `app/Support/PortalNotificationService.php` - service pusat untuk sinkronisasi notifikasi expired, membuat notifikasi reply/update report, dan mark report notification sebagai read.
+- `app/Http/Controllers/NotificationController.php` - endpoint mark as read lalu redirect ke detail terkait.
+- `routes/web.php` - route `notifications.read`.
+- `app/Http/Controllers/Client/DashboardController.php` - sinkronisasi expired warning dan kirim unread notification ke dashboard client.
+- `app/Http/Controllers/Admin/DashboardController.php` - sinkronisasi expired warning dan kirim unread notification ke dashboard admin/super admin.
+- `app/Http/Controllers/Client/ReportController.php` - reply client membuat notifikasi untuk admin/super admin; membuka report menandai notifikasi report sebagai read.
+- `app/Http/Controllers/Admin/ReportController.php` - reply/update/approve/reject/resolve membuat notifikasi untuk client; membuka report menandai notifikasi report sebagai read.
+- `resources/views/client/dashboard/index.blade.php` - panel notifikasi memakai unread notification, bukan data server demo.
+- `resources/views/admin/dashboard/index.blade.php` - panel notifikasi unread untuk admin/super admin.
+- `docs/PROJECT_TODO.md` - checklist notifikasi dan expired monitoring diperbarui.
+- `docs/CHANGELOG_PROGRESS.md` - catatan progress ini.
+
+### Aturan
+
+- Notifikasi expired hanya dibuat untuk website/server dengan `expires_at` maksimal 30 hari dari hari ini, termasuk yang sudah lewat.
+- Website/server yang expired-nya masih lebih dari 30 hari tidak masuk notifikasi.
+- Notifikasi yang sudah dibaca punya `read_at` dan tidak tampil lagi di dashboard.
+- Reply report dari admin/super admin membuat notifikasi untuk client.
+- Reply report dari client membuat notifikasi untuk admin dan super admin.
+- Membuka detail report otomatis menandai notifikasi report terkait sebagai sudah dibaca.
+
+### Verifikasi
+
+- `php -l` untuk service, notification controller, dashboard controller, dan report controller sukses.
+- Sinkronisasi expired membuat notifikasi untuk `portofolio` 2026-06-24, `SG-Web-01` 2026-08-04, dan `bkfbsdfsdf.co.id` 2026-07-15.
+- Data `sdfsdfsdd` 2026-09-11 tidak masuk notifikasi karena lebih dari 30 hari.
+- Mark as read berhasil menghapus notifikasi dari daftar unread.
+- Notifikasi reply report berhasil dibuat untuk client, lalu hilang setelah report dibuka.
+- `php artisan route:list --except-vendor` sukses, total 63 route.
+- `npm.cmd run build` sukses.

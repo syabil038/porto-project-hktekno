@@ -79,7 +79,10 @@ class GuideController extends Controller
             $data['slug'] = $this->uniqueSlug($data['title'], $guide->id);
         }
 
-        if ($thumbnail = $this->storeThumbnail($request)) {
+        if ($request->boolean('remove_thumbnail')) {
+            $this->deleteThumbnail($guide->thumbnail);
+            $data['thumbnail'] = null;
+        } elseif ($thumbnail = $this->storeThumbnail($request)) {
             $this->deleteThumbnail($guide->thumbnail);
             $data['thumbnail'] = $thumbnail;
         } else {

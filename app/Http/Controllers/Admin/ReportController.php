@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ReportReplyRequest;
 use App\Http\Requests\Admin\ReportStatusRequest;
 use App\Models\Report;
+use App\Support\PortalNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -39,8 +40,10 @@ class ReportController extends Controller
         ]);
     }
 
-    public function show(Report $report): View
+    public function show(Request $request, Report $report, PortalNotificationService $notifications): View
     {
+        $notifications->markReportNotificationsAsRead($request->user(), $report);
+
         $report->load(['user', 'assignee', 'replies.user']);
 
         return view('admin.reports.show', [
@@ -49,7 +52,7 @@ class ReportController extends Controller
         ]);
     }
 
-    public function approve(Request $request, Report $report): RedirectResponse
+    public function approve(Request $request, Report $report, PortalNotificationService $notifications): RedirectResponse
     {
         abort_unless($request->user()->can('report.approve'), 403);
 
@@ -61,10 +64,12 @@ class ReportController extends Controller
             'admin_response' => 'Report disetujui dan masuk proses tindak lanjut.',
         ]);
 
+        $notifications->notifyReportUpdate($report->load('user'), $request->user(), "Report {$report->title} disetujui dan masuk proses tindak lanjut.");
+
         return back()->with('success', 'Report berhasil di-approve.');
     }
 
-    public function reject(Request $request, Report $report): RedirectResponse
+    public function reject(Request $request, Report $report, PortalNotificationService $notifications): RedirectResponse
     {
         abort_unless($request->user()->can('report.reject'), 403);
 
@@ -74,20 +79,24 @@ class ReportController extends Controller
             'admin_response' => $request->input('admin_response', 'Report ditolak oleh admin.'),
         ]);
 
+        $notifications->notifyReportUpdate($report->load('user'), $request->user(), "Report {$report->title} ditolak oleh admin.");
+
         return back()->with('success', 'Report berhasil di-reject.');
     }
 
-    public function updateStatus(ReportStatusRequest $request, Report $report): RedirectResponse
+    public function updateStatus(ReportStatusRequest $request, Report $report, PortalNotificationService $notifications): RedirectResponse
     {
         $data = $request->validated();
         $data['resolved_at'] = $data['status'] === 'resolved' ? now() : null;
 
         $report->update($data);
 
+        $notifications->notifyReportUpdate($report->load('user'), $request->user(), "Status report {$report->title} berubah menjadi {$report->status}.");
+
         return back()->with('success', 'Status report berhasil diperbarui.');
     }
 
-    public function resolve(Request $request, Report $report): RedirectResponse
+    public function resolve(Request $request, Report $report, PortalNotificationService $notifications): RedirectResponse
     {
         abort_unless($request->user()->can('report.resolve'), 403);
 
@@ -97,15 +106,19 @@ class ReportController extends Controller
             'assigned_to' => $report->assigned_to ?: $request->user()->id,
         ]);
 
+        $notifications->notifyReportUpdate($report->load('user'), $request->user(), "Report {$report->title} sudah diselesaikan.");
+
         return back()->with('success', 'Report berhasil diselesaikan.');
     }
 
-    public function reply(ReportReplyRequest $request, Report $report): RedirectResponse
+    public function reply(ReportReplyRequest $request, Report $report, PortalNotificationService $notifications): RedirectResponse
     {
         $report->replies()->create([
             'user_id' => $request->user()->id,
             'message' => $request->validated('message'),
         ]);
+
+        $notifications->notifyReportReply($report->load('user'), $request->user());
 
         return back()->with('success', 'Reply berhasil dikirim.');
     }
