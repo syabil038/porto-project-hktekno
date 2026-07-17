@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ServerStoreRequest;
 use App\Http\Requests\Admin\ServerUpdateRequest;
 use App\Models\Server;
+use App\Support\MonitoringSnapshotService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -51,7 +52,7 @@ class ServerController extends Controller
         return view('admin.modules.servers.create', $this->formData());
     }
 
-    public function store(ServerStoreRequest $request): RedirectResponse
+    public function store(ServerStoreRequest $request, MonitoringSnapshotService $monitoring): RedirectResponse
     {
         $data = $request->validated();
         $data['created_by'] = $request->user()->id;
@@ -63,6 +64,7 @@ class ServerController extends Controller
         }
 
         $server = Server::create($data);
+        $monitoring->record('server', $server);
 
         return redirect()
             ->route('admin.servers.show', $server)
@@ -83,7 +85,7 @@ class ServerController extends Controller
         return view('admin.modules.servers.edit', $this->formData($server));
     }
 
-    public function update(ServerUpdateRequest $request, Server $server): RedirectResponse
+    public function update(ServerUpdateRequest $request, Server $server, MonitoringSnapshotService $monitoring): RedirectResponse
     {
         $data = $request->validated();
 
@@ -94,6 +96,7 @@ class ServerController extends Controller
         }
 
         $server->update($data);
+        $monitoring->record('server', $server->refresh());
 
         return redirect()
             ->route('admin.servers.show', $server)

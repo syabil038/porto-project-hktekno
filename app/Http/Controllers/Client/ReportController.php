@@ -28,11 +28,15 @@ class ReportController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
+        $contextType = $request->string('type')->toString();
+        $contextType = array_key_exists($contextType, $this->types()) ? $contextType : null;
+
         return view('client.reports.create', [
             'types' => $this->types(),
             'urgencies' => $this->urgencies(),
+            'contextType' => $contextType,
         ]);
     }
 

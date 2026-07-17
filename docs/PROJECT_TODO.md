@@ -14,9 +14,9 @@ Status:
 - `[x]` Setup Role & Permission - memakai Laravel Spatie, role `super admin`, `admin`, `client`, seeder permission, middleware role/permission.
 - `[x]` Setup Layout Admin - modern infrastructure dashboard dengan sidebar enterprise.
 - `[x]` Setup Layout User - modern infrastructure dashboard dengan sidebar enterprise.
-- `[x]` Setup Public Display - display publik mengikuti design system modern.
+- `[x]` Setup Public Display - public status screen khusus monitoring, tanpa data internal sensitif.
 - `[x]` Setup Sidebar
-- `[x]` Setup Navbar - topbar modern dengan role/date context.
+- `[x]` Setup Navbar - topbar compact dengan breadcrumb, search, notification icon, dan profile entry.
 - `[x]` Setup Routing - route auth, dashboard, display.
 
 ## UI Component
@@ -47,29 +47,31 @@ Status:
 
 ## Admin Dashboard
 
-- `[~]` Statistic Card - sudah tampil dari data database/fallback.
+- `[x]` Statistic Card - KPI card dengan icon, status summary, trend, dan top color line.
 - `[~]` Total Website
 - `[~]` Total Server
 - `[~]` Total Database
 - `[~]` Total Report
 - `[x]` Website Expired - notifikasi hanya untuk expired/sisa maksimal 30 hari dan belum dibaca.
 - `[x]` Server Expired - notifikasi hanya untuk expired/sisa maksimal 30 hari dan belum dibaca.
-- `[~]` Recent Report
-- `[ ]` Activity
+- `[x]` Recent Report - tampil sebagai ticket list aktif.
+- `[x]` Activity - tampil sebagai system activity timeline dari notifikasi.
+- `[x]` Grafik dinamis - 7-day trend memakai `service_status_snapshots`.
 - `[ ]` Popup Expired
 
 ## User Dashboard
 
-- `[~]` Statistic
-- `[~]` Website Status
-- `[~]` Server Status
-- `[ ]` Database Status
+- `[x]` Statistic
+- `[x]` Website Status
+- `[x]` Server Status
+- `[x]` Database Status - tersedia di halaman client read-only Database.
 - `[x]` Notification - menampilkan unread expired warning dan update/reply report di dashboard.
-- `[~]` My Report
+- `[x]` My Report - progress indicator dan recent report.
 
 ## Website Management
 
 - `[x]` List Website
+- `[x]` Client Read-only Website List
 - `[x]` Detail Website
 - `[x]` Create Website
 - `[x]` Edit Website
@@ -82,6 +84,7 @@ Status:
 ## Server Management
 
 - `[x]` List Server
+- `[x]` Client Read-only Server List
 - `[x]` Detail Server
 - `[x]` Create Server
 - `[x]` Edit Server
@@ -93,6 +96,7 @@ Status:
 ## Database Management
 
 - `[x]` List Database
+- `[x]` Client Read-only Database List
 - `[x]` Detail Database
 - `[x]` Create Database
 - `[x]` Edit Database
@@ -103,6 +107,7 @@ Status:
 ## Guide
 
 - `[x]` List Guide
+- `[x]` Client Read-only Published Guide List
 - `[x]` Detail Guide
 - `[x]` Create Guide
 - `[x]` Edit Guide
@@ -115,6 +120,7 @@ Status:
 ### User
 
 - `[x]` Create Report
+- `[x]` Create Report dari shortcut modul dengan type otomatis terkunci.
 - `[x]` List My Report
 - `[x]` Detail Report
 
@@ -168,10 +174,11 @@ Status:
 
 ## Public Display
 
-- `[x]` Summary Card - Report sudah dihilangkan dari public display.
-- `[~]` Website Status
+- `[x]` Summary Card - berubah menjadi overall public health panel.
+- `[x]` Website Status
 - `[x]` Server Status - IP server tidak tampil di public display.
-- `[~]` Last Update
+- `[x]` Last Update
+- `[x]` Uptime dinamis - summary uptime memakai snapshot monitoring.
 - `[ ]` Auto Refresh
 
 ## Authentication
@@ -194,7 +201,13 @@ Status:
 ## Design System
 
 - `[x]` Konsep Modern Infrastructure Dashboard.
+- `[x]` Revisi konsep HKTekno Infrastructure Control Center dari PDF client.
+- `[x]` Sidebar menu grouping: Overview, Infrastructure, Operations, Management, Public.
+- `[x]` Active menu dengan background blue transparent dan garis kiri cyan.
+- `[x]` Topbar compact dengan search, notification icon, profile, tanpa badge tanggal/role besar.
+- `[x]` Login dua kolom dengan brand message dan feature list.
 - `[x]` Color palette primary, secondary, background, card, border, text, accent, dan status.
+- `[x]` Electric Cyan sebagai warna identitas tambahan.
 - `[x]` Font Plus Jakarta Sans untuk heading/elemen penting.
 - `[x]` Font Inter untuk body/data.
 - `[x]` Radius 12px untuk card, button, input, table, badge.

@@ -1,5 +1,125 @@
 # Catatan Perubahan Progress
 
+## 2026-07-17 - Grafik Monitoring Dinamis
+
+### Perubahan
+
+- Grafik 7-day service trend tidak lagi memakai angka statis.
+- Public Display uptime summary tidak lagi dihitung hanya dari status saat ini, tetapi dari snapshot monitoring.
+- Status Website, Server, dan Database dicatat ke snapshot harian.
+- Saat admin create/update Website, Server, atau Database, snapshot hari ini ikut diperbarui.
+- Saat dashboard/admin display dibuka, snapshot hari ini disinkronkan dari data aset terbaru.
+
+### File Yang Diubah / Ditambahkan
+
+- `database/migrations/2026_07_17_111500_create_service_status_snapshots_table.php` - tabel snapshot status harian.
+- `app/Models/ServiceStatusSnapshot.php` - model snapshot monitoring.
+- `app/Support/MonitoringSnapshotService.php` - service sinkron snapshot, trend 7 hari, uptime summary, dan last checked.
+- `app/Http/Controllers/Admin/DashboardController.php` - mengirim `serviceTrend`, `uptimeSummary`, dan `lastCheckedAt`.
+- `app/Http/Controllers/PublicDisplay/DisplayController.php` - mengirim uptime dan last checked dari snapshot.
+- `app/Http/Controllers/Admin/WebsiteController.php` - mencatat snapshot setelah create/update website.
+- `app/Http/Controllers/Admin/ServerController.php` - mencatat snapshot setelah create/update server.
+- `app/Http/Controllers/Admin/DatabaseController.php` - mencatat snapshot setelah create/update database.
+- `resources/views/admin/dashboard/index.blade.php` - grafik 7 hari membaca `serviceTrend`.
+- `resources/views/display/index.blade.php` - uptime summary membaca `uptimeSummary`.
+- `docs/PROJECT_TODO.md` - checklist grafik dinamis diperbarui.
+- `docs/CHANGELOG_PROGRESS.md` - catatan progress ini.
+
+### Verifikasi
+
+- `php -l` untuk service, model, dan migration sukses.
+- `php artisan migrate` sukses membuat tabel `service_status_snapshots`.
+- `php artisan view:cache` sukses.
+- `npm.cmd run build` sukses.
+- Login admin lalu `/admin/dashboard` render 200 dan memuat `7-Day Status Trend`.
+- `/display` render 200 dan memuat `Uptime summary`.
+- Snapshot awal tersinkron: `snapshots=5 today=5`.
+
+### Catatan
+
+- Grafik historis mulai mengumpulkan data sejak migration ini berjalan. Hari-hari sebelum tabel dibuat belum punya histori, jadi grafik 7 hari akan makin akurat setelah data snapshot terkumpul beberapa hari.
+
+## 2026-07-17 - Shortcut Report Kontekstual Client
+
+### Perubahan
+
+- Tombol `Buat Pengaduan` di halaman client Website, Server, Database, dan Guide sekarang membuka form report dengan query `type` sesuai halaman.
+- Form `Buat Report` mengunci field Type jika datang dari shortcut modul, lalu menyimpan type lewat hidden input.
+- Form `Buat Report` dari My Reports tetap menampilkan dropdown Type agar client bisa memilih manual.
+
+### File Yang Diubah
+
+- `app/Http/Controllers/Client/ReportController.php` - membaca query `type` dan hanya menerima type yang valid sebagai context.
+- `resources/views/client/reports/create.blade.php` - type otomatis tampil sebagai field terkunci pada mode kontekstual.
+- `resources/views/client/assets/index.blade.php` - tombol `Buat Pengaduan` mengirim type sesuai halaman.
+- `docs/PROJECT_TODO.md` - checklist Create Report shortcut modul diperbarui.
+- `docs/CHANGELOG_PROGRESS.md` - catatan progress ini.
+
+### Verifikasi
+
+- `php -l app/Http/Controllers/Client/ReportController.php` sukses.
+- `php artisan view:cache` sukses.
+- `/client/reports/create?type=website` tidak menampilkan dropdown Type dan punya hidden input `type=website`.
+- `/client/reports/create` tetap menampilkan dropdown Type.
+- Submit smoke report dari shortcut `type=server` berhasil redirect 302 dan tersimpan sebagai report server, lalu data smoke test dihapus.
+
+## 2026-07-17 - Fix Sidebar Client Ke Halaman Modul
+
+### Bug Yang Ditemukan
+
+- Menu sidebar client untuk Website, Server, Database, dan Guide masih diarahkan ke `/display`.
+- Penyebab: route client untuk modul read-only belum ada, sehingga saat revisi desain sebelumnya menu tersebut memakai fallback public display.
+
+### File Yang Diubah / Ditambahkan
+
+- `app/Http/Controllers/Client/AssetController.php` - controller read-only untuk Website, Server, Database, dan Guide client.
+- `resources/views/client/assets/index.blade.php` - view reusable untuk list aset client, search/filter, pagination, dan guide published.
+- `routes/web.php` - route `client.websites.index`, `client.servers.index`, `client.databases.index`, dan `client.guides.index`.
+- `resources/views/layouts/app.blade.php` - sidebar client diarahkan ke route modul masing-masing.
+- `docs/PROJECT_TODO.md` - checklist halaman client read-only diperbarui.
+- `docs/CHANGELOG_PROGRESS.md` - catatan progress ini.
+
+### Aturan
+
+- Halaman client bersifat read-only.
+- Server client tidak menampilkan IP, username, password, atau root password.
+- Database client tidak menampilkan username atau password.
+- Guide client hanya menampilkan status `published`; draft tetap hanya untuk admin/super admin.
+
+## 2026-07-17 - Revisi Desain HKTekno Infrastructure Control Center
+
+### Checklist Yang Diupdate
+
+- Layout sidebar/topbar direvisi mengikuti PDF client.
+- Dashboard admin dibuat lebih kuat sebagai infrastructure control center.
+- Dashboard client dibuat berbeda dari admin dan fokus ke layanan milik client.
+- Public Display diubah menjadi public status screen, tanpa Guide, Report, IP, dan data internal.
+- Login diubah menjadi layout dua kolom dengan brand message dan feature list.
+- Design System ditambah motif node/grid dan Electric Cyan.
+
+### File Yang Diubah
+
+- `resources/views/layouts/app.blade.php` - sidebar digrup menjadi Overview, Infrastructure, Operations, Management, Public; logo HK memakai motif node; topbar dibuat compact dengan breadcrumb, search, notification icon, dan profile.
+- `resources/css/app.css` - style tambahan untuk HK node logo, active sidebar line, topbar search, control panel, health ring, progress bar, trend bar, timeline, dan public status shell.
+- `resources/views/components/lucide.blade.php` - icon Lucide tambahan untuk search, bell, user, plus, clock, check, alert, network, layers, dan arrow.
+- `resources/views/admin/dashboard/index.blade.php` - dashboard admin menjadi greeting control center, KPI card, overall health, 7-day trend, expiration monitoring, latest ticket, service inventory, dan activity timeline.
+- `resources/views/client/dashboard/index.blade.php` - dashboard client menjadi service center dengan compact alerts, my services cards, quick actions, report progress, dan recent reports.
+- `resources/views/display/index.blade.php` - public display menjadi standalone status page dengan dark header, overall status, uptime summary, live services, incident history, dan footer login kecil.
+- `app/Http/Controllers/PublicDisplay/DisplayController.php` - query Guide dihapus dari public display.
+- `resources/views/auth/login.blade.php` - login dua kolom dengan feature list dan pesan seeder dihapus.
+- `docs/PROJECT_TODO.md` - checklist revisi desain dan status pengerjaan diperbarui.
+- `docs/CHANGELOG_PROGRESS.md` - catatan progress ini.
+
+### Verifikasi
+
+- `npm.cmd run build` sukses.
+- `php artisan view:cache` sukses.
+- `/display` render 200.
+- `/login` render 200.
+- Login `admin@hktekno.test` lalu `/admin/dashboard` render 200 dan memuat `Infrastructure Control Center`.
+- Login `client@hktekno.test` lalu `/client/dashboard` render 200 dan memuat `Client Service Center`.
+- `/display` tidak mengandung `Report`, IP `46.168.121.100`, atau `Guide`.
+
 ## 2026-07-13 - Database, Auth, Role & Permission
 
 ### Checklist Yang Diupdate
@@ -326,7 +446,54 @@
 - Mark as read berhasil menghapus notifikasi dari daftar unread.
 - Notifikasi reply report berhasil dibuat untuk client, lalu hilang setelah report dibuka.
 - `php artisan route:list --except-vendor` sukses, total 63 route.
+
+## 2026-07-16 - Simplifikasi Dashboard Admin
+
+### Perubahan
+
+- `resources/views/admin/dashboard/index.blade.php` - kartu `Master modul` dihapus karena navigasi modul sudah ada di sidebar.
+- `resources/views/admin/dashboard/index.blade.php` - kartu `Report management` lama dihapus.
+- `resources/views/admin/dashboard/index.blade.php` - report aktif dipindahkan ke panel `Notifikasi & report action` bersama notifikasi.
+- `app/Http/Controllers/Admin/DashboardController.php` - dashboard mengambil report aktif (`pending`, `in_progress`) dari database untuk panel action.
+- `docs/CHANGELOG_PROGRESS.md` - catatan progress ini.
+
+### Verifikasi
+
+- `php -l app/Http/Controllers/Admin/DashboardController.php` sukses.
 - `npm.cmd run build` sukses.
+- `/admin/dashboard` render 200 setelah login admin.
+- Teks lama `Master modul` dan `Report management` tidak muncul lagi di dashboard.
+- Panel baru `report action` dan counter `report aktif` muncul.
+
+## 2026-07-17 - Full Smoke Test Dan Fix Edit Website
+
+### Bug Yang Ditemukan
+
+- `app/Http/Controllers/Admin/WebsiteController.php` - halaman edit Website error 500.
+- Penyebab: `formData()` memakai method `orWhereKey()` yang tidak tersedia pada Eloquent Builder di versi Laravel project ini.
+- Fix: diganti menjadi `orWhere('id', $website->database_connection_id)`.
+
+### Area Yang Dites
+
+- Public Display.
+- Auth dan role access untuk admin, super admin, client.
+- Server Management create/update/show/delete.
+- Database Management create/update/show/delete.
+- Website Management create/update/show/delete.
+- Guide Management create draft, sanitizer content, publish, tampil di display, delete.
+- Report flow client create, admin approve, admin reply, resolve, lock reply closed.
+- Lock transisi status report invalid.
+- Notification mark as read.
+- Super admin User Management create/update/reset password/delete.
+- Super admin Role Management create/update/delete.
+
+### Verifikasi
+
+- Smoke test HTTP final: `FAILED_COUNT=0`.
+- Build frontend `npm.cmd run build` sukses.
+- `php -l app/Http/Controllers/Admin/WebsiteController.php` sukses.
+- Data smoke test aktif setelah cleanup: server/database/website/guide/report/user/role = 0.
+- `php artisan test` masih gagal karena environment test belum mengaktifkan driver `pdo_sqlite` untuk SQLite in-memory, bukan karena bug aplikasi.
 
 ## 2026-07-16 - Revisi Keamanan, Public Display, Report, Guide, Relasi Database
 

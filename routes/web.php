@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WebsiteController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Client\DashboardController as ClientDashboardController;
+use App\Http\Controllers\Client\AssetController as ClientAssetController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Client\ReportController as ClientReportController;
 use App\Http\Controllers\PublicDisplay\DisplayController;
@@ -46,6 +47,19 @@ Route::middleware(['auth', 'role:client'])
     ->prefix('client')
     ->name('client.')
     ->group(function () {
+        Route::get('/websites', [ClientAssetController::class, 'websites'])
+            ->middleware('permission:website.view')
+            ->name('websites.index');
+        Route::get('/servers', [ClientAssetController::class, 'servers'])
+            ->middleware('permission:server.view')
+            ->name('servers.index');
+        Route::get('/databases', [ClientAssetController::class, 'databases'])
+            ->middleware('permission:database.view')
+            ->name('databases.index');
+        Route::get('/guides', [ClientAssetController::class, 'guides'])
+            ->middleware('permission:guide.view')
+            ->name('guides.index');
+
         Route::get('/reports', [ClientReportController::class, 'index'])
             ->middleware('permission:my-report.view')
             ->name('reports.index');

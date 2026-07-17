@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\DatabaseStoreRequest;
 use App\Http\Requests\Admin\DatabaseUpdateRequest;
 use App\Models\ProjectDatabase;
 use App\Models\Server;
+use App\Support\MonitoringSnapshotService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -49,7 +50,7 @@ class DatabaseController extends Controller
         return view('admin.modules.databases.create', $this->formData());
     }
 
-    public function store(DatabaseStoreRequest $request): RedirectResponse
+    public function store(DatabaseStoreRequest $request, MonitoringSnapshotService $monitoring): RedirectResponse
     {
         $data = $request->validated();
         $data['created_by'] = $request->user()->id;
@@ -59,6 +60,7 @@ class DatabaseController extends Controller
         }
 
         $database = ProjectDatabase::create($data);
+        $monitoring->record('database', $database);
 
         return redirect()
             ->route('admin.databases.show', $database)
@@ -79,7 +81,7 @@ class DatabaseController extends Controller
         return view('admin.modules.databases.edit', $this->formData($database));
     }
 
-    public function update(DatabaseUpdateRequest $request, ProjectDatabase $database): RedirectResponse
+    public function update(DatabaseUpdateRequest $request, ProjectDatabase $database, MonitoringSnapshotService $monitoring): RedirectResponse
     {
         $data = $request->validated();
 
@@ -88,6 +90,7 @@ class DatabaseController extends Controller
         }
 
         $database->update($data);
+        $monitoring->record('database', $database->refresh());
 
         return redirect()
             ->route('admin.databases.show', $database)

@@ -8,6 +8,7 @@ use App\Http\Requests\Admin\WebsiteUpdateRequest;
 use App\Models\ProjectDatabase;
 use App\Models\Server;
 use App\Models\Website;
+use App\Support\MonitoringSnapshotService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -58,13 +59,14 @@ class WebsiteController extends Controller
         return view('admin.modules.websites.create', $this->formData());
     }
 
-    public function store(WebsiteStoreRequest $request): RedirectResponse
+    public function store(WebsiteStoreRequest $request, MonitoringSnapshotService $monitoring): RedirectResponse
     {
         $data = $request->validated();
         $data['created_by'] = $request->user()->id;
         $data['thumbnail'] = $this->storeThumbnail($request);
 
         $website = Website::create($data);
+        $monitoring->record('website', $website);
 
         return redirect()
             ->route('admin.websites.show', $website)
@@ -85,7 +87,7 @@ class WebsiteController extends Controller
         return view('admin.modules.websites.edit', $this->formData($website));
     }
 
-    public function update(WebsiteUpdateRequest $request, Website $website): RedirectResponse
+    public function update(WebsiteUpdateRequest $request, Website $website, MonitoringSnapshotService $monitoring): RedirectResponse
     {
         $data = $request->validated();
 
@@ -97,6 +99,7 @@ class WebsiteController extends Controller
         }
 
         $website->update($data);
+        $monitoring->record('website', $website->refresh());
 
         return redirect()
             ->route('admin.websites.show', $website)
@@ -118,7 +121,7 @@ class WebsiteController extends Controller
             ->whereDoesntHave('website');
 
         if ($website?->database_connection_id) {
-            $databaseQuery->orWhereKey($website->database_connection_id);
+            $databaseQuery->orWhere('id', $website->database_connection_id);
         }
 
         return [
